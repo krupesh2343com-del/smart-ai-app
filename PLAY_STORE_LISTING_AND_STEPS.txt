@@ -1,0 +1,118 @@
+=================================================================
+SMART AI APP - GOOGLE PLAY STORE READY LAUNCH GUIDE
+=================================================================
+
+IS ZIP PACKAGE MEIN SAB KUCH READY HAI:
+- index.html, manifest.json, sw.js, offline.html, privacy.html
+- Secure Vercel Backend APIs (api/chat.js, api/image.js, api/report.js)
+- App Icons (icon-192.png, icon-512.png, icon-maskable-512.png)
+- Play Store Graphics (play-store-assets/app-icon-512x512.png & feature-graphic-1024x500.png)
+
+-----------------------------------------------------------------
+STEP 1: EMAIL SETUP (DONE!)
+-----------------------------------------------------------------
+- privacy.html mein aapki Support Email (Krupesh2343.com@gmail.com) pehle hi set kar di gayi hai.
+- Ab kisi bhi file ko edit karne ki zaroorat nahi hai.
+
+-----------------------------------------------------------------
+STEP 2: FREE VERCEL PAR DEPLOY KAREIN (5 MINUTES)
+-----------------------------------------------------------------
+1. Google AI Studio (https://aistudio.google.com/apikey) se apni free GEMINI_API_KEY copy karein.
+2. GitHub.com par free account banakar is folder ki saari files ek new repository mein upload karein
+   (ya Vercel CLI / Vercel dashboard se direct import karein).
+3. Vercel.com par login karein -> "Add New Project" -> apna repo select karein.
+4. "Environment Variables" mein ye add karein:
+      Name:  GEMINI_API_KEY
+      Value: (apni copied Gemini API key)
+5. "Deploy" par click karein!
+6. Aapko live URL mil jayega, jaise: https://smart-ai-app-xyz.vercel.app
+   (Aapki Privacy Policy automatically live hogi: https://smart-ai-app-xyz.vercel.app/privacy.html)
+
+-----------------------------------------------------------------
+STEP 3: PWABUILDER SE ANDROID .AAB FILE BANAYEIN (3 MINUTES)
+-----------------------------------------------------------------
+1. https://www.pwabuilder.com kholein.
+2. Apna live Vercel URL paste karke "Start" dabayein.
+3. "Package for Stores" -> "Android" -> "Generate Package" par click karein.
+4. Package ID set karein (example: com.aapkanaam.smartai).
+5. "Google Play" option choose karke ZIP download karein.
+6. Us downloaded ZIP ke andar aapko:
+      - .aab file (Play Store par upload karne ke liye)
+      - signing.keystore + signing-key-info.txt (INHE HAMESHA SAFE RAKHEIN!)
+      - assetlinks.json (ise apne Vercel project mein `.well-known/assetlinks.json` par dal dein
+        taaki app full-screen bina browser bar ke khule!)
+
+-----------------------------------------------------------------
+STEP 4: GOOGLE PLAY CONSOLE COPY-PASTE DETAILS
+-----------------------------------------------------------------
+
+[Developer Support Email]
+Krupesh2343.com@gmail.com
+
+[App Name]
+Smart AI App - Chat & Writer
+
+[Short Description] (78 characters - max 80)
+AI Chat, Hindi/English AI Writer & AI Image Generator in one clean, fast app.
+
+[Full Description]
+Smart AI App is your all-in-one AI assistant designed for fast, helpful, and creative everyday tasks in Hindi, Hinglish, and English.
+
+Key Features:
+- AI Chat Assistant: Ask questions, brainstorm ideas, get study help, or write quick replies in Hindi, Hinglish, or English.
+- AI Writer: Create YouTube video scripts, Hindi shayari, Instagram captions, short stories, blog drafts, and professional emails in seconds with selectable tone and language.
+- AI Image Generator: Turn your text descriptions into Realistic, 3D animated, Cinematic, Anime, or Digital Art images and download them directly to your phone.
+- Clean Dark Design: Fast, lightweight, mobile-first dark interface with zero clutter.
+- Built-in Safety & Reporting: Includes automated AI safety filters and a one-tap Report button on every generated text and image.
+
+Note: Requires an active internet connection. All responses and images are AI-generated.
+
+[Privacy Policy URL]
+https://YOUR-VERCEL-DOMAIN.vercel.app/privacy.html
+
+[Graphics to Upload]
+- App Icon (512x512): play-store-assets/app-icon-512x512.png
+- Feature Graphic (1024x500): play-store-assets/feature-graphic-1024x500.png
+- Phone Screenshots: Apne phone par live Vercel app kholkar Chat, Writer, aur Image tabs ke 3-4 screenshots lein aur upload karein.
+
+[Data Safety Form Guide]
+- Does your app collect or share user data? -> Yes (User prompts are processed transiently to generate AI responses; no account/login data collected; encrypted in transit over HTTPS; not shared with third parties for advertising).
+- Is all user data encrypted in transit? -> Yes.
+
+[AI-Generated Content Policy Check]
+- In-app reporting button included? -> YES (har chat message, writer output aur generated image par Report button hai).
+- Safety filters enabled? -> YES (api/chat.js mein BLOCK_MEDIUM_AND_ABOVE set hai).
+
+-----------------------------------------------------------------
+PLAY CONSOLE ALL MANDATORY FORMS (EXACT COPY-PASTE ANSWERS)
+-----------------------------------------------------------------
+1. App Access:
+   -> "All functionality in my app is available without any access restrictions."
+
+2. Ads:
+   -> "No, my app does not contain ads."
+
+3. Content Rating (IARC):
+   -> Category: "Utility, Productivity, Communication, or Other"
+   -> Violence / Sexuality / Profanity / Gambling: No
+   -> User-generated / AI content with reporting: Yes (in-app Report button present)
+
+4. Target Audience:
+   -> Select: "13-15", "16-17", "18 and over" (Do NOT select Under 13 to keep review simple).
+
+5. News App / COVID-19 / Financial / Health Apps:
+   -> Select "No" for all.
+
+6. Government Apps:
+   -> Select "No".
+
+7. Phone Screenshots (ALREADY READY IN THIS FOLDER!):
+   -> Upload all 3 files from play-store-assets/:
+      - screenshot-1-ai-chat.png (1080x1920)
+      - screenshot-2-ai-writer.png (1080x1920)
+      - screenshot-3-ai-images.png (1080x1920)
+
+8. Full-screen Android Mode (Remove Browser Bar):
+   -> PWABuilder ke ZIP mein jo `assetlinks.json` mile, uska content
+      is project ke `.well-known/assetlinks.json` file mein paste karke
+      Vercel par redeploy kar dein.

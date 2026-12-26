@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Smart AI App - Chat, Writer & Image Generator</title>
+  <meta name="description" content="Smart AI App: AI Chat, AI Writer, and AI Image Generator with Hindi, Hinglish, and English support." />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Smart AI" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: rgba(15, 23, 42, 0.82);
+      --surface-solid: #0f172a;
+      --surface-2: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #8b5cf6;
+      --danger: #f87171;
+      --success: #34d399;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.14), transparent 40%),
+                  radial-gradient(circle at 90% 10%, rgba(139, 92, 246, 0.14), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+    .app-shell {
+      height: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .brand-text h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-text span { font-size: 11px; color: var(--cyan); display: block; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .icon-btn:active { transform: scale(0.97); }
+    .install-btn {
+      display: none;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      border: none;
+      color: #fff;
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .tab-panel { display: none; flex-direction: column; height: 100%; gap: 12px; }
+    .tab-panel.active { display: flex; }
+
+    /* Chat */
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 6px;
+    }
+    .welcome-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .welcome-box h2 { font-size: 18px; margin-bottom: 6px; }
+    .welcome-box p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .chip {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #e0f2fe;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .mini-btn {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .mini-btn.report { color: #fca5a5; border-color: rgba(248, 113, 113, 0.3); }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+    }
+    .chat-input-bar textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14.5px;
+      resize: none;
+      max-height: 110px;
+      min-height: 24px;
+      outline: none;
+      font-family: inherit;
+      padding: 4px 6px;
+    }
+    .send-btn {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+    .send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 5px; font-weight: 600; }
+    select, input[type="text"], textarea.field {
+      width: 100%;
+      background: rgba(9, 13, 22, 0.78);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea.field:focus { border-color: var(--cyan); }
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      border: none;
+      color: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.55; }
+    .output-box {
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      min-height: 120px;
+    }
+    .style-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .style-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .style-pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+      font-weight: 600;
+    }
+    .img-preview {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.7);
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+    }
+    .img-preview img { width: 100%; max-height: 380px; object-fit: contain; border-radius: 10px; }
+
+    /* AI Disclaimer bar */
+    .ai-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+    }
+    .ai-note a { color: var(--cyan); text-decoration: none; }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .nav-btn.active {
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h3 { font-size: 17px; }
+    .modal p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid var(--cyan);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 60;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <img src="./icon-192.png" alt="Smart AI App" />
+        <div class="brand-text">
+          <h1>Smart AI App</h1>
+          <span>Chat &bull; Writer &bull; Images</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="icon-btn install-btn">Install</button>
+        <button id="clearChatBtn" class="icon-btn" title="Clear Chat">Clear</button>
+        <button id="privacyBtn" class="icon-btn" title="Privacy & Safety">Safety</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: AI CHAT -->
+      <section id="tab-chat" class="tab-panel active">
+        <div id="chatList" class="chat-list">
+          <div class="welcome-box" id="welcomeBox">
+            <h2>Namaste! Smart AI mein swagat hai</h2>
+            <p>Hindi, Hinglish ya English mein kuch bhi poochein.</p>
+            <div class="chips">
+              <button class="chip" data-prompt="YouTube Shorts ke liye 5 viral topic batao">YouTube Shorts ideas</button>
+              <button class="chip" data-prompt="Ek achhi si Hindi motivational shayari likho">Motivational Shayari</button>
+              <button class="chip" data-prompt="Roz subah productive rehne ke 5 simple tips batao">Daily Productivity Tips</button>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-bar">
+          <textarea id="chatInput" rows="1" placeholder="Apna sawal likhein (Hindi / Hinglish / English)..."></textarea>
+          <button id="chatSendBtn" class="send-btn">Send</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: AI WRITER -->
+      <section id="tab-writer" class="tab-panel">
+        <div class="card">
+          <div class="grid-2">
+            <div>
+              <label for="writerCategory">Category</label>
+              <select id="writerCategory">
+                <option value="YouTube Video Script">YouTube Script</option>
+                <option value="Hindi Shayari">Hindi Shayari</option>
+                <option value="Instagram Caption & Hashtags">Instagram Caption</option>
+                <option value="Short Story">Short Story</option>
+                <option value="Professional Email">Professional Email</option>
+                <option value="Blog Article">Blog Article</option>
+              </select>
+            </div>
+            <div>
+              <label for="writerLang">Language</label>
+              <select id="writerLang">
+                <option value="Hindi (Devanagari)">Hindi</option>
+                <option value="Hinglish (Roman Hindi)">Hinglish</option>
+                <option value="English">English</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="writerTone">Tone</label>
+            <select id="writerTone">
+              <option value="Engaging and Friendly">Friendly &amp; Engaging</option>
+              <option value="Motivational and Inspiring">Motivational</option>
+              <option value="Creative and Dramatic">Creative</option>
+              <option value="Professional and Clear">Professional</option>
+            </select>
+          </div>
+          <div>
+            <label for="writerTopic">Topic / Idea</label>
+            <textarea id="writerTopic" class="field" rows="3" placeholder="Jaise: Mehnat aur safalta par 1 minute ka YouTube video script..."></textarea>
+          </div>
+          <button id="writerGenBtn" class="primary-btn">Generate Content</button>
+        </div>
+
+        <div class="card" id="writerOutputCard" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14px;">Generated Output</strong>
+            <div style="display:flex;gap:8px;">
+              <button class="mini-btn" id="writerCopyBtn">Copy</button>
+              <button class="mini-btn report" id="writerReportBtn">Report</button>
+            </div>
+          </div>
+          <div id="writerOutput" class="output-box"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AI IMAGE GENERATOR -->
+      <section id="tab-image" class="tab-panel">
+        <div class="card">
+          <div>
+            <label for="imagePrompt">Image Description</label>
+            <textarea id="imagePrompt" class="field" rows="3" placeholder="Jaise: Sunset ke waqt samundar kinare ek sundar 3D animated scene..."></textarea>
+          </div>
+          <div>
+            <label>Style</label>
+            <div class="style-pills" id="stylePills">
+              <button class="style-pill active" data-style="Realistic">Realistic</button>
+              <button class="style-pill" data-style="3D Pixar Style">3D Pixar</button>
+              <button class="style-pill" data-style="Cinematic">Cinematic</button>
+              <button class="style-pill" data-style="Anime">Anime</button>
+              <button class="style-pill" data-style="Digital Art">Digital Art</button>
+            </div>
+          </div>
+          <button id="imageGenBtn" class="primary-btn">Generate Image</button>
+        </div>
+
+        <div class="card">
+          <div class="img-preview" id="imgPreview">
+            <span style="color:var(--muted);font-size:13.5px;text-align:center;">Yahan aapki AI generated image dikhai degi.</span>
+          </div>
+          <div id="imgActions" style="display:none;justify-content:space-between;gap:8px;">
+            <button id="imgDownloadBtn" class="icon-btn" style="flex:1;justify-content:center;">Download PNG</button>
+            <button id="imgReportBtn" class="mini-btn report" style="padding:8px 14px;">Report Image</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="ai-note">
+      AI-generated content can be inaccurate. <a href="./privacy.html">Privacy Policy</a>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        AI Chat
+      </button>
+      <button class="nav-btn" data-tab="writer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        AI Writer
+      </button>
+      <button class="nav-btn" data-tab="image">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        AI Images
+      </button>
+    </nav>
+  </div>
+
+  <!-- REPORT MODAL (Google Play AI Content Policy Compliance) -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal">
+      <h3>Report AI Content</h3>
+      <p>Agar AI ka jawab ya image galat, offensive ya unsafe hai, toh niche karan chunein:</p>
+      <select id="reportReason">
+        <option value="Harmful or Unsafe Content">Harmful or Unsafe Content</option>
+        <option value="Offensive or Hate Speech">Offensive or Hate Speech</option>
+        <option value="Sexually Explicit Content">Sexually Explicit Content</option>
+        <option value="Inaccurate or Misleading">Inaccurate or Misleading</option>
+        <option value="Other Policy Violation">Other Policy Violation</option>
+      </select>
+      <textarea id="reportDetails" class="field" rows="3" placeholder="Optional details likhein..."></textarea>
+      <div class="modal-actions">
+        <button class="icon-btn" id="reportCancelBtn">Cancel</button>
+        <button class="send-btn" id="reportSubmitBtn">Submit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVACY & SAFETY MODAL -->
+  <div class="modal-backdrop" id="privacyModal">
+    <div class="modal">
+      <h3>Privacy &amp; AI Safety</h3>
+      <p>Smart AI App Google Gemini AI ka upyog karta hai. Koi account login zaroori nahi hai aur aapki chats hamare server par save nahi hoti.</p>
+      <p>Har AI jawab aur image ke saath <strong>Report</strong> button diya gaya hai taaki aap kisi bhi anuchit content ki shikayat turant kar sakein.</p>
+      <div class="modal-actions">
+        <a href="./privacy.html" class="icon-btn" style="text-decoration:none;">Full Policy</a>
+        <button class="send-btn" id="privacyCloseBtn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---------- PWA Service Worker & Install Prompt ----------
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-flex";
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    // ---------- Helpers ----------
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copy ho gaya!");
+      } catch {
+        showToast("Copy nahi ho saka");
+      }
+    }
+
+    // ---------- Tabs ----------
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const panels = {
+      chat: document.getElementById("tab-chat"),
+      writer: document.getElementById("tab-writer"),
+      image: document.getElementById("tab-image")
+    };
+    function switchTab(name) {
+      if (!panels[name]) return;
+      navBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      Object.entries(panels).forEach(([k, el]) => el.classList.toggle("active", k === name));
+    }
+    navBtns.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    const hashTab = window.location.hash.replace("#", "");
+    if (panels[hashTab]) switchTab(hashTab);
+
+    // ---------- Report Modal ----------
+    const reportModal = document.getElementById("reportModal");
+    let reportContext = { contentType: "chat", snippet: "" };
+    function openReport(contentType, snippet) {
+      reportContext = { contentType, snippet: String(snippet || "").slice(0, 300) };
+      document.getElementById("reportDetails").value = "";
+      reportModal.classList.add("open");
+    }
+    document.getElementById("reportCancelBtn").addEventListener("click", () => reportModal.classList.remove("open"));
+    document.getElementById("reportSubmitBtn").addEventListener("click", async () => {
+      const reason = document.getElementById("reportReason").value;
+      const details = document.getElementById("reportDetails").value.trim();
+      reportModal.classList.remove("open");
+      try {
+        await fetch("./api/report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...reportContext, reason, details })
+        });
+      } catch {}
+      showToast("Report submit ho gayi. Shukriya!");
+    });
+
+    // ---------- Privacy Modal ----------
+    const privacyModal = document.getElementById("privacyModal");
+    document.getElementById("privacyBtn").addEventListener("click", () => privacyModal.classList.add("open"));
+    document.getElementById("privacyCloseBtn").addEventListener("click", () => privacyModal.classList.remove("open"));
+
+    // ---------- AI Chat ----------
+    const chatList = document.getElementById("chatList");
+    const welcomeBox = document.getElementById("welcomeBox");
+    const chatInput = document.getElementById("chatInput");
+    const chatSendBtn = document.getElementById("chatSendBtn");
+    let chatHistory = [];
+
+    function appendMessage(role, text) {
+      if (welcomeBox) welcomeBox.style.display = "none";
+      const div = document.createElement("div");
+      div.className = "msg " + (role === "user" ? "user" : "ai");
+      const content = document.createElement("div");
+      content.textContent = text;
+      div.appendChild(content);
+
+      if (role === "assistant") {
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "mini-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.onclick = () => copyText(text);
+
+        const repBtn = document.createElement("button");
+        repBtn.className = "mini-btn report";
+        repBtn.textContent = "Report";
+        repBtn.onclick = () => openReport("ai_chat", text);
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(repBtn);
+        div.appendChild(actions);
+      }
+
+      chatList.appendChild(div);
+      chatList.scrollTop = chatList.scrollHeight;
+      return div;
+    }
+
+    async function sendChat(customText) {
+      const text = (customText ?? chatInput.value).trim();
+      if (!text) return;
+      chatInput.value = "";
+      appendMessage("user", text);
+      chatHistory.push({ role: "user", text });
+
+      const loadingEl = appendMessage("loading", "Soch raha hoon...");
+      chatSendBtn.disabled = true;
+
+      try {
+        const res = await fetch("./api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "chat", messages: chatHistory })
+        });
+        const data = await res.json();
+        loadingEl.remove();
+        if (!res.ok || data.error) {
+          appendMessage("assistant", "Error: " + (data.error || "Connection issue."));
+        } else {
+          chatHistory.push({ role: "assistant", text: data.reply });
+          appendMessage("assistant", data.reply);
+        }
+      } catch {
+        loadingEl.remove();
+        appendMessage("assistant", "Network error: Internet ya server connection check karein.");
+      } finally {
+        chatSendBtn.disabled = false;
+      }
+    }
+
+    chatSendBtn.addEventListener("click", () => sendChat());
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendChat();
+      }
+    });
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => sendChat(c.dataset.prompt));
+    });
+    document.getElementById("clearChatBtn").addEventListener("click", () => {
+      chatHistory = [];
+      chatList.querySelectorAll(".msg").forEach((m) => m.remove());
+      if (welcomeBox) welcomeBox.style.display = "block";
+      showToast("Chat saaf ho gayi");
+    });
+
+    // ---------- AI Writer ----------
+    const writerGenBtn = document.getElementById("writerGenBtn");
+    const writerOutputCard = document.getElementById("writerOutputCard");
+    const writerOutput = document.getElementById("writerOutput");
+    let lastWriterText = "";
+
+    writerGenBtn.addEventListener("click", async () => {
+      const topic = document.getElementById("writerTopic").value.trim();
+      if (!topic) return showToast("Kripya topic likhein");
+      const category = document.getElementById("writerCategory").value;
+      const lang = document.getElementById("writerLang").value;
+      const tone = document.getElementById("writerTone").value;
+
+      writerGenBtn.disabled = true;
+      writerGenBtn.textContent = "Likh raha hoon...";
+      writerOutputCard.style.display = "flex";
+      writerOutput.textContent = "AI aapka content taiyar kar raha hai...";
+
+      const prompt = `Write a high-quality ${category} in ${lang} with a ${tone} tone on the following topic:
+
+${topic}`;
+      try {
+        const res = await fetch("./api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "writer", prompt })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          writerOutput.textContent = "Error: " + (data.error || "Generate nahi ho saka.");
+        } else {
+          lastWriterText = data.reply;
+          writerOutput.textContent = data.reply;
+        }
+      } catch {
+        writerOutput.textContent = "Network error: Internet check karein.";
+      } finally {
+        writerGenBtn.disabled = false;
+        writerGenBtn.textContent = "Generate Content";
+      }
+    });
+
+    document.getElementById("writerCopyBtn").addEventListener("click", () => copyText(lastWriterText));
+    document.getElementById("writerReportBtn").addEventListener("click", () => openReport("ai_writer", lastWriterText));
+
+    // ---------- AI Image Generator ----------
+    let selectedStyle = "Realistic";
+    let lastImageDataUrl = "";
+    document.querySelectorAll(".style-pill").forEach((p) => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll(".style-pill").forEach((x) => x.classList.remove("active"));
+        p.classList.add("active");
+        selectedStyle = p.dataset.style;
+      });
+    });
+
+    const imageGenBtn = document.getElementById("imageGenBtn");
+    const imgPreview = document.getElementById("imgPreview");
+    const imgActions = document.getElementById("imgActions");
+
+    imageGenBtn.addEventListener("click", async () => {
+      const prompt = document.getElementById("imagePrompt").value.trim();
+      if (!prompt) return showToast("Kripya image description likhein");
+
+      imageGenBtn.disabled = true;
+      imageGenBtn.textContent = "Image ban rahi hai...";
+      imgActions.style.display = "none";
+      imgPreview.innerHTML = '<span style="color:var(--cyan);font-size:14px;">AI image generate ho rahi hai, 10-15 second rukein...</span>';
+
+      try {
+        const res = await fetch("./api/image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, style: selectedStyle })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.image) {
+          imgPreview.innerHTML = `<span style="color:var(--danger);font-size:13.5px;text-align:center;">${data.error || "Image generate nahi ho saki."}</span>`;
+        } else {
+          lastImageDataUrl = data.image;
+          imgPreview.innerHTML = "";
+          const img = document.createElement("img");
+          img.src = data.image;
+          img.alt = "AI Generated Image";
+          imgPreview.appendChild(img);
+          imgActions.style.display = "flex";
+        }
+      } catch {
+        imgPreview.innerHTML = '<span style="color:var(--danger);font-size:13.5px;">Network error: Internet check karein.</span>';
+      } finally {
+        imageGenBtn.disabled = false;
+        imageGenBtn.textContent = "Generate Image";
+      }
+    });
+
+    document.getElementById("imgDownloadBtn").addEventListener("click", () => {
+      if (!lastImageDataUrl) return;
+      const a = document.createElement("a");
+      a.href = lastImageDataUrl;
+      a.download = "smart-ai-image-" + Date.now() + ".png";
+      a.click();
+    });
+    document.getElementById("imgReportBtn").addEventListener("click", () => {
+      openReport("ai_image", document.getElementById("imagePrompt").value.trim());
+    });
+  </script>
+</body>
+</html>
